@@ -51,6 +51,7 @@ TEXT = {
         "footer": "تم إنشاء هذا التقرير تلقائيًا بواسطة نظام AI SafeSight. النموذج المستخدم: {weights}",
         "high": "عالية", "medium": "متوسطة",
         "no_helmet": "عدم ارتداء الخوذة", "no_vest": "عدم ارتداء السترة العاكسة",
+        "no_helmet_no_vest": "عدم ارتداء الخوذة والسترة العاكسة",
         "chain_open": "سلسلة الأمان مفتوحة",
         "action_no_helmet": "إيقاف العامل عن العمل فورًا حتى يرتدي خوذة الأمان.",
         "action_no_vest": "توجيه العامل لارتداء السترة العاكسة قبل الاستمرار في العمل.",
@@ -79,6 +80,7 @@ TEXT = {
         "footer": "This report was generated automatically by AI SafeSight. Model: {weights}",
         "high": "High", "medium": "Medium",
         "no_helmet": "No safety helmet", "no_vest": "No high-visibility vest",
+        "no_helmet_no_vest": "No safety helmet and no high-visibility vest",
         "chain_open": "Safety chain left open",
         "action_no_helmet": "Stop the worker immediately until a safety helmet is worn.",
         "action_no_vest": "Have the worker put on a high-visibility vest before continuing.",
@@ -108,6 +110,13 @@ def format_date(dt: datetime, lang: str) -> str:
     t = TEXT[lang]
     day, month = t["days"][dt.weekday()], t["months"][dt.month - 1]
     return f"{day} {dt.day} {month} {dt.year}" if lang == "ar" else f"{day}, {month} {dt.day}, {dt.year}"
+
+
+def format_date_lines(dt: datetime, lang: str) -> list[str]:
+    """The date on two lines (weekday, then the date) for the narrow date box of the report."""
+    t = TEXT[lang]
+    day, month = t["days"][dt.weekday()], t["months"][dt.month - 1]
+    return [day, f"{dt.day} {month} {dt.year}" if lang == "ar" else f"{month} {dt.day}, {dt.year}"]
 
 
 def format_time(dt: datetime, lang: str) -> str:
@@ -264,10 +273,23 @@ class Reports:
             pdf.set_font("main", "", 8)
             pdf.set_text_color(*MUTED)
             pdf.cell(box_w - 2, 5, label, align="C")
-            pdf.set_xy(x + 1, y + 8)
-            pdf.set_font("main", "B", 10 if len(value) < 18 else 8)
             pdf.set_text_color(*color)
-            pdf.cell(box_w - 2, 7, value, align="C")
+            # Fit the value inside its box: a smaller font first, then (a long date) two lines: weekday over date.
+            room = box_w - 5
+            size = 10
+            pdf.set_font("main", "B", size)
+            while size > 8 and pdf.get_string_width(value) > room:
+                size -= 0.5
+                pdf.set_font("main", "B", size)
+            if pdf.get_string_width(value) <= room:
+                pdf.set_xy(x + 1, y + 8)
+                pdf.cell(box_w - 2, 7, value, align="C")
+            else:
+                lines = format_date_lines(when, lang) if value == format_date(when, lang) else [value]
+                pdf.set_font("main", "B", 8.5)
+                for n, line in enumerate(lines):
+                    pdf.set_xy(x + 1, y + 7 + n * 4.5)
+                    pdf.cell(box_w - 2, 4.5, line, align="C")
         pdf.set_y(y + 24)
 
         pdf.set_text_color(*NAVY)
