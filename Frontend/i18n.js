@@ -54,6 +54,33 @@ const translations = {
     openViolations: "Open violations",
     siteSafe: "Site is safe · no open violations",
     tapToView: "Tap to view",
+    today: "Today",
+    now: "Now",
+    camerasLive: "Cameras live",
+    noWorkersToday: "No workers seen yet today",
+    yesterday: "Yesterday",
+    all: "All",
+    openAlerts: "Open",
+    alertSound: "Alert sound",
+    vibration: "Vibration",
+    alertsPaused: "Alerts paused",
+    noServer: "No connection to the server",
+    noInternet: "No internet connection",
+    reconnecting: "Reconnecting…",
+    connectionRestored: "Connection restored",
+    connecting: "Connecting…",
+    textSize: "Text size",
+    sizeSmall: "Small",
+    sizeNormal: "Normal",
+    sizeLarge: "Large",
+    sizeLargest: "Largest",
+    noAlertsTitle: "No violations",
+    noAlertsSub: "The site is safe. New violations show up here right away.",
+    allAcknowledged: "All alerts have been reviewed",
+    noHighAlerts: "No high-risk alerts",
+    noMediumAlerts: "No medium-risk alerts",
+    noCamerasSub: "Cameras show up here once the system on site starts sending.",
+    noFrameSub: "The latest violation snapshot will show here.",
     safetyAnalytics: "Safety analytics",
     violationsLabel: "Violations",
     topViolations: "Top violations",
@@ -84,10 +111,6 @@ const translations = {
     chartCompliance: "PPE compliance per day",
     noChartData: "No violations recorded in this period yet. The charts fill in as the camera and model detect violations.",
     reports: "Violation reports",
-    biReport: "Power BI report",
-    openFullScreen: "Open full screen",
-    loading: "Loading...",
-    biNotExported: "No report yet. Export it from Power BI (File > Export > Export to PDF) and save it as powerbi/AI_SafeSight_CHV.pdf",
     reportsIntro: "A report is created automatically for every image with a violation. Click PDF to open it in the current language.",
     reportNo: "Report No.",
     dateTime: "Date & time",
@@ -138,7 +161,7 @@ const FIXED = {
 };
 
 const I18N_DEFAULT_API = "http://127.0.0.1:8000";
-const CACHE_KEY = "i18n_cache_ar_v4";
+const CACHE_KEY = "i18n_cache_ar_v11";
 
 let arCache = {};
 try {
@@ -207,17 +230,37 @@ function setLang(lang) {
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   applyTexts();
 
-  if (lang === "ar") {
-    setTimeout(function () {
-      loadArabic()
-        .then(function (changed) {
-          if (changed && currentLang === "ar") applyTexts();
-        })
-        .catch(function () {
-        });
-    }, 0);
-  }
+  clearTimeout(arRetryTimer);
+  arRetryDelay = 2000;
+  if (lang === "ar") arRetryTimer = setTimeout(loadArabicWithRetry, 0);
 }
+
+// If the server does not answer (still starting, slow or no network), the page shows English for now and keeps
+// trying in the background, waiting longer each time (2 s, 4 s, ... up to 30 s), until the Arabic texts arrive.
+let arRetryTimer = null;
+let arRetryDelay = 2000;
+
+function loadArabicWithRetry() {
+  arRetryTimer = null;
+  loadArabic()
+    .then(function (changed) {
+      arRetryDelay = 2000;
+      if (changed && currentLang === "ar") applyTexts();
+    })
+    .catch(function () {
+      if (currentLang !== "ar") return;
+      arRetryTimer = setTimeout(loadArabicWithRetry, arRetryDelay);
+      arRetryDelay = Math.min(arRetryDelay * 2, 30000);
+    });
+}
+
+// Back online: try now instead of waiting out the current delay.
+window.addEventListener("online", function () {
+  if (currentLang !== "ar") return;
+  clearTimeout(arRetryTimer);
+  arRetryDelay = 2000;
+  loadArabicWithRetry();
+});
 
 function toggleLang() {
   setLang(currentLang === "ar" ? "en" : "ar");

@@ -205,21 +205,6 @@ async function openIncidentReport(id, lang) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
 }
 
-async function getBiReportUrl() {
-  if (USE_MOCK) return null;
-  const session = getSession();
-  const res = await fetch(API_BASE + "/bi-report", {
-    headers: { Authorization: "Bearer " + session.token },
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    const err = new Error("HTTP " + res.status);
-    err.status = res.status;
-    throw err;
-  }
-  return URL.createObjectURL(await res.blob());
-}
-
 async function getHealth() {
   if (USE_MOCK) return { weights: "mock", ppe_model: true };
   return getJson("/health");
