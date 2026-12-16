@@ -690,5 +690,19 @@ async def ws_live(ws: WebSocket):
         receiver.cancel()
 
 
+class FrontendFiles(StaticFiles):
+    """The dashboard files. Pages (.html) go out with Cache-Control: no-cache, so after an update a browser or phone
+    asks for the page again instead of showing the old one (a quick "not modified" when nothing changed).
+    CSS and JS keep normal caching: the pages load them with a ?v= version that changes whenever they are edited."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        is_page = path in ("", ".") or path.endswith((".html", "/")) or \
+            response.headers.get("content-type", "").startswith("text/html")
+        if is_page:
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 if SERVE_FRONTEND:
-    app.mount("/", StaticFiles(directory=ROOT / "Frontend", html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=ROOT / "Frontend", html=True), name="frontend")
