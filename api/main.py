@@ -16,6 +16,7 @@ from fastapi import (APIRouter, Depends, FastAPI, File, Form, Header, HTTPExcept
                      UploadFile, WebSocket, WebSocketDisconnect)
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
@@ -181,7 +182,7 @@ def me(user=Depends(auth.current_user())):
 def forgot_password(body: ForgotBody):
     token = auth.create_reset_token(body.email)
     if token:
-        print(f"[password reset] {body.email}: {FRONTEND_URL}/reset-password.html?token={token}")
+        print(f"[password reset] {body.email}: {FRONTEND_URL}/reset-password?token={token}")
     return {"ok": True}
 
 
@@ -696,6 +697,15 @@ class FrontendFiles(StaticFiles):
     CSS and JS keep normal caching: the pages load them with a ?v= version that changes whenever they are edited."""
 
     async def get_response(self, path, scope):
+        # Clean addresses: /dashboard serves dashboard.html, and the old /dashboard.html (bookmarks, links in
+        # e-mails) moves there. /index.html moves to /. The #tab and ?token= parts are kept.
+        name = path.strip("/")
+        if name.endswith(".html") and "/" not in name and (Path(self.directory) / name).is_file():
+            clean = "" if name == "index.html" else name[:-5]
+            query = scope.get("query_string", b"").decode("latin-1")
+            return RedirectResponse("/" + clean + ("?" + query if query else ""), status_code=302)
+        if name and "." not in name and "/" not in name and (Path(self.directory) / (name + ".html")).is_file():
+            path = name + ".html"
         response = await super().get_response(path, scope)
         is_page = path in ("", ".") or path.endswith((".html", "/")) or \
             response.headers.get("content-type", "").startswith("text/html")

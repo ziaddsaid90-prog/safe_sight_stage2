@@ -53,7 +53,7 @@ function logout() {
   try {
     sessionStorage.removeItem(SESSION_KEY);
   } catch (e) {}
-  window.location.replace("index.html");
+  window.location.replace("./");
 }
 
 const ROLE_PERMISSIONS = {
@@ -74,7 +74,7 @@ function hasPermission(permission) {
 function requireAuth() {
   const session = getSession();
   if (!session) {
-    window.location.replace("index.html");
+    window.location.replace("./");
     return null;
   }
   saveSession(session);
@@ -86,6 +86,6 @@ function requireAuth() {
 
 function protectFromBackButton() {
   window.addEventListener("pageshow", function (e) {
-    if (e.persisted && !getSession()) window.location.replace("index.html");
+    if (e.persisted && !getSession()) window.location.replace("./");
   });
 }

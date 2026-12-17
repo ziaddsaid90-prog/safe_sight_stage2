@@ -50,7 +50,7 @@
         </div>
 
         <div class="form-row">
-          <a href="forgot-password.html" data-i18n="forgotPassword"></a>
+          <a href="forgot-password" data-i18n="forgotPassword"></a>
         </div>
 
         <button
@@ -66,10 +66,10 @@
     </main>
 
     <script src="i18n.js?v=20261217f"></script>
-    <script src="auth.js?v=20261129c"></script>
+    <script src="auth.js?v=20261217a"></script>
     <script src="api.js?v=20261217a"></script>
     <script>
-      if (getSession()) window.location.replace("dashboard.html");
+      if (getSession()) window.location.replace("dashboard");
 
       const form = document.getElementById("loginForm");
       const emailInput = document.getElementById("email");
@@ -106,7 +106,7 @@
         try {
           const session = await login(email, password);
           saveSession(session);
-          window.location.replace("dashboard.html");
+          window.location.replace("dashboard");
         } catch (err) {
           showError(
             err.code === "invalidCredentials"

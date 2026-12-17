@@ -12,9 +12,9 @@
       catch (e) { document.documentElement.dataset.theme = "light"; }
       try { document.documentElement.dataset.size = localStorage.getItem("textSize") || "m"; } catch (e) {}
     </script>
-    <script src="auth.js?v=20261129c"></script>
+    <script src="auth.js?v=20261217a"></script>
     <script>
-      if (!getSession()) window.location.replace("index.html");
+      if (!getSession()) window.location.replace("./");
       protectFromBackButton();
 </script>
   </head>
