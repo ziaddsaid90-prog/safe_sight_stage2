@@ -16,7 +16,8 @@ services:
     envVars:
       - key: SAFESIGHT_SEED_USERS
         sync: false
+      # Secret the camera computer sends with every event; Render makes a random one (copy it from Environment).
       - key: SAFESIGHT_INGEST_KEY
-        sync: false
+        generateValue: true
       - key: SAFESIGHT_FRONTEND_URL
         sync: false
