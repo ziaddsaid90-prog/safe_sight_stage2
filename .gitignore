@@ -44,3 +44,8 @@ TITAN_Recordings/
 # Flutter build outputs
 mobile/**/build/
 mobile/**/.dart_tool/
+
+# Database copies from the dashboard ("Download copy"): they hold everyone's emails
+safesight-backup-*.db
+# Google backup codes
+Backup-codes-*.txt
