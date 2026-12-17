@@ -182,13 +182,7 @@
     "Name": "الاسم",
     "Role": "الدور",
     "HR Manager": "مدير الموارد البشرية",
-    "Demo mode: any email and password signs in": "وضع العرض التجريبي: أي بريد وكلمة سر تسجّل الدخول",
-    "Copy of the data": "نسخة من البيانات",
-    "Download all accounts, alerts and reports in one file. Open it in VS Code with the SQLite Viewer extension, and keep it as a backup. Passwords stay encrypted.": "نزّل كل الحسابات والتنبيهات والتقارير في ملف واحد. افتحه في VS Code بإضافة SQLite Viewer، واحتفظ بيه كنسخة احتياطية. كلمات السر بتفضل متشفّرة.",
-    "Download copy": "تنزيل نسخة",
-    "Preparing the file…": "بنجهّز الملف…",
-    "Downloaded. Keep it somewhere safe: it has everyone's emails.": "اتنزّل. احفظه في مكان آمن، لأن فيه إيميلات كل الناس.",
-    "Could not download the copy. Try again.": "معرفناش ننزّل النسخة. جرّب تاني."
+    "Demo mode: any email and password signs in": "وضع العرض التجريبي: أي بريد وكلمة سر تسجّل الدخول"
   },
   "ar->en": {}
 }
