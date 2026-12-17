@@ -2,11 +2,17 @@ services:
   - type: web
     name: ai-safesight
     runtime: docker
-    plan: free
-    branch: feat/training
+    plan: starter
+    branch: dashboard-edits
     dockerfilePath: ./deploy/render/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
+    # Accounts, alerts, reports and snapshots live in /app/data (SAFESIGHT_DB, SAFESIGHT_SNAPSHOTS in the Dockerfile),
+    # so they survive restarts and new deploys. Disks need a paid instance (starter or above).
+    disk:
+      name: safesight-data
+      mountPath: /app/data
+      sizeGB: 1
     envVars:
       - key: SAFESIGHT_SEED_USERS
         sync: false

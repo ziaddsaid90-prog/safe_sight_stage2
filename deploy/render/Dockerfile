@@ -12,7 +12,9 @@ COPY Frontend Frontend
 COPY powerbi/AI_SafeSight_CHV.pdf powerbi/AI_SafeSight_CHV.pdf
 RUN rm -f api/seed_users.example.json api/seed_users.json api/*.db
 
+# Report and dashboard times are the server's local time: Egypt, not UTC. Override TZ on Render for another country.
 ENV PYTHONUNBUFFERED=1 \
+    TZ=Africa/Cairo \
     SAFESIGHT_DB=/app/data/safesight.db \
     SAFESIGHT_SNAPSHOTS=/app/data/snapshots \
     SAFESIGHT_FONT_DIR=/usr/share/fonts/truetype/dejavu \
