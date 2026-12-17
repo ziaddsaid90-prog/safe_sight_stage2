@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Tabs have their own address (/dashboard/alerts), so files must load from the site root, not from /dashboard/. -->
+    <base href="/" />
     <title>AI SafeSight</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css?v=20261217d" />
@@ -347,7 +349,13 @@
         return hasPermission("view_alerts") || !hasPermission("view_stats") ? "overview" : "analytics";
       }
 
-      function showView(name) {
+      // Each tab has its own address: /dashboard/alerts. Old links with #alerts still work.
+      function viewFromUrl() {
+        return location.pathname.split("/")[2] || location.hash.slice(1);
+      }
+
+      // push: a tap on a tab adds a step to the history, so the phone's back button returns to the previous tab.
+      function showView(name, push) {
         if (name === "overview") name = homeView();
         if (!VIEW_TITLES[name] || !viewAllowed(name)) name = homeView();
         currentView = name;
@@ -370,7 +378,10 @@
         requestAnimationFrame(resizeVisibleCharts);
         document.getElementById("viewTitle").textContent = t(VIEW_TITLES[name]);
         window.scrollTo(0, 0);
-        if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+        const address = "/dashboard/" + name;
+        if (location.pathname !== address || location.hash) {
+          history[push ? "pushState" : "replaceState"](null, "", address);
+        }
       }
 
       // Moves the spotlight over the active tab: along the bottom bar on phones, down the side rail on wide screens.
@@ -393,11 +404,11 @@
 
       document.querySelectorAll(".nav-item[data-view], [data-goto]").forEach(function (b) {
         b.addEventListener("click", function () {
-          showView(b.dataset.view || b.dataset.goto);
+          showView(b.dataset.view || b.dataset.goto, true);
         });
       });
-      window.addEventListener("hashchange", function () {
-        showView(location.hash.slice(1));
+      window.addEventListener("popstate", function () {
+        showView(viewFromUrl());
       });
 
       let liveConnected = false;
@@ -474,7 +485,7 @@
         badge.hidden = !open;
       }
       document.getElementById("siteBanner").addEventListener("click", function () {
-        if (openAlertCount() > 0) showView("alerts");
+        if (openAlertCount() > 0) showView("alerts", true);
       });
 
       function renderUser() {
@@ -740,7 +751,7 @@
             selectedCamera = c.id;
             renderCameras();
             renderLive();
-            showView("overview");
+            showView("overview", true);
           });
           list.appendChild(item);
           if (c.last_snapshot_url && hasPermission("view_alerts")) {
@@ -1163,7 +1174,7 @@
         refreshAll();
       });
 
-      showView(location.hash.slice(1));
+      showView(viewFromUrl());
       renderTexts();
       if (hasPermission("check_image")) checkModel();
       renderUsers();

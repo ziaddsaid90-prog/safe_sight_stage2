@@ -699,13 +699,15 @@ class FrontendFiles(StaticFiles):
     async def get_response(self, path, scope):
         # Clean addresses: /dashboard serves dashboard.html, and the old /dashboard.html (bookmarks, links in
         # e-mails) moves there. /index.html moves to /. The #tab and ?token= parts are kept.
-        name = path.strip("/")
+        name = path.replace("\\", "/").strip("/")  # Windows gives dashboard\\alerts
         if name.endswith(".html") and "/" not in name and (Path(self.directory) / name).is_file():
             clean = "" if name == "index.html" else name[:-5]
             query = scope.get("query_string", b"").decode("latin-1")
             return RedirectResponse("/" + clean + ("?" + query if query else ""), status_code=302)
         if name and "." not in name and "/" not in name and (Path(self.directory) / (name + ".html")).is_file():
             path = name + ".html"
+        elif name.startswith("dashboard/") and "." not in name:
+            path = "dashboard.html"  # /dashboard/alerts: the dashboard page, opened on that tab
         response = await super().get_response(path, scope)
         is_page = path in ("", ".") or path.endswith((".html", "/")) or \
             response.headers.get("content-type", "").startswith("text/html")
