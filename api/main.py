@@ -244,6 +244,28 @@ def users(user=Depends(auth.require("view_users"))):
     return auth.list_users(user)
 
 
+@api.get("/backup")
+def backup(user=Depends(auth.require("manage_users"))):
+    """A copy of the database to open in any SQLite viewer and to keep as a backup. Sign-in sessions and password
+    reset links are left out, since whoever holds the file could use them; passwords stay hashed (bcrypt)."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        copy_path = Path(folder) / "backup.db"
+        with db() as source, sqlite3.connect(copy_path) as copy:
+            source.backup(copy)  # consistent copy even while the camera pipeline writes
+            copy.execute("DELETE FROM sessions")
+            copy.execute("DELETE FROM password_resets")
+            copy.commit()
+            copy.execute("PRAGMA journal_mode = DELETE")
+            copy.execute("VACUUM")
+        copy.close()
+        data = copy_path.read_bytes()
+    name = f"safesight-backup-{time.strftime('%Y-%m-%d_%H-%M')}.db"
+    print(f"[backup] {user['email']} downloaded a copy of the database ({len(data) // 1024} KB)")
+    return Response(data, media_type="application/vnd.sqlite3",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
 @api.post("/users", status_code=201)
 def add_user(body: NewUserBody, user=Depends(auth.require("manage_users"))):
     return auth.add_user(body.name, body.email, body.role, user)

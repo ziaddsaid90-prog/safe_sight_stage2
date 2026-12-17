@@ -16,6 +16,12 @@ const translations = {
     hide: "Hide",
     forgotPassword: "Forgot password?",
     demoHint: "Demo mode: any email and password signs in",
+    backupTitle: "Copy of the data",
+    backupHint: "Download all accounts, alerts and reports in one file. Open it in VS Code with the SQLite Viewer extension, and keep it as a backup. Passwords stay encrypted.",
+    backupDownload: "Download copy",
+    backupPreparing: "Preparing the file…",
+    backupDone: "Downloaded. Keep it somewhere safe: it has everyone's emails.",
+    backupFailed: "Could not download the copy. Try again.",
     resetTitle: "Reset your password",
     resetIntro: "Enter your email and we'll send you a link to set a new password.",
     sendResetLink: "Send link",
@@ -199,7 +205,7 @@ const FIXED = {
 };
 
 const I18N_DEFAULT_API = "http://127.0.0.1:8000";
-const CACHE_KEY = "i18n_cache_ar_v14";
+const CACHE_KEY = "i18n_cache_ar_v15";
 
 let arCache = {};
 try {

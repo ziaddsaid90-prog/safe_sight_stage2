@@ -8,7 +8,7 @@
     <title>AI SafeSight</title>
     <link rel="icon" href="logo.svg" />
     <link rel="stylesheet" href="style.css?v=20261217d" />
-    <link rel="stylesheet" href="dashboard.css?v=20261217w" />
+    <link rel="stylesheet" href="dashboard.css?v=20261217x" />
     <script>
       try { document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light"; }
       catch (e) { document.documentElement.dataset.theme = "light"; }
@@ -292,6 +292,20 @@
               <p class="muted-text" id="usersIntro"></p>
               <div class="user-list" id="userList"></div>
             </div>
+            <div class="panel backup-panel" data-permission="manage_users">
+              <div class="backup-icon">
+                <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+              </div>
+              <div class="backup-text">
+                <h2 data-i18n="backupTitle"></h2>
+                <p class="muted-text" data-i18n="backupHint"></p>
+                <p class="backup-msg" id="backupMsg" role="status"></p>
+              </div>
+              <button class="backup-btn" id="backupBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                <span data-i18n="backupDownload"></span>
+              </button>
+            </div>
           </section>
 
           <section class="view" data-view="password" hidden>
@@ -377,8 +391,8 @@
       <img id="frameViewImg" alt="" />
     </div>
 
-    <script src="i18n.js?v=20261217k"></script>
-    <script src="api.js?v=20261217c"></script>
+    <script src="i18n.js?v=20261217l"></script>
+    <script src="api.js?v=20261217d"></script>
     <script src="vendor/chart.umd.min.js"></script>
     <script src="charts.js?v=20261217e"></script>
     <script>
@@ -656,6 +670,22 @@
 
       document.getElementById("uRole").addEventListener("change", renderRoleHint);
       document.getElementById("addUserBtn").addEventListener("click", function () { openUserForm(null); });
+      document.getElementById("backupBtn").addEventListener("click", async function () {
+        const btn = this, msg = document.getElementById("backupMsg");
+        btn.disabled = true;
+        msg.className = "backup-msg";
+        msg.textContent = t("backupPreparing");
+        try {
+          await downloadBackup();
+          msg.className = "backup-msg ok";
+          msg.textContent = t("backupDone");
+        } catch (e) {
+          msg.className = "backup-msg err";
+          msg.textContent = t("backupFailed");
+        } finally {
+          btn.disabled = false;
+        }
+      });
       document.getElementById("userCancel").addEventListener("click", function () { userDialog.close(); });
       document.getElementById("tempDone").addEventListener("click", function () { userDialog.close(); });
       document.getElementById("tempCopy").addEventListener("click", async function () {

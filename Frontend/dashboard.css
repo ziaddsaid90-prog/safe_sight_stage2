@@ -1020,3 +1020,30 @@ html[data-theme="dark"] .add-user-btn { background: #c084fc; color: #111; }
 .pw-panel .link-btn { margin-top: 14px; }
 /* A temporary password must be replaced first: no tabs until then. */
 body.must-change .bottom-nav { display: none; }
+
+/* Users page: download a copy of the database */
+.backup-panel { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
+.backup-icon {
+  width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; flex: none;
+  background: #ede9fe; color: #7c3aed;
+}
+html[data-theme="dark"] .backup-icon { background: #2e1065; color: #c4b5fd; }
+.backup-icon svg, .backup-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.backup-btn svg { width: 18px; height: 18px; stroke-width: 2.5; }
+.backup-text { flex: 1 1 240px; min-width: 0; }
+.backup-text h2 { margin: 0 0 4px; }
+.backup-text .muted-text { margin: 0; }
+.backup-msg { margin: 6px 0 0; font-size: 0.9em; font-weight: 600; }
+.backup-msg:empty { display: none; }
+.backup-msg.ok { color: #15803d; }
+.backup-msg.err { color: #dc2626; }
+html[data-theme="dark"] .backup-msg.ok { color: #4ade80; }
+html[data-theme="dark"] .backup-msg.err { color: #f87171; }
+.backup-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  border: 2px solid var(--purple); border-radius: 10px; background: transparent; color: var(--purple);
+  font: inherit; font-weight: 700; cursor: pointer;
+}
+html[data-theme="dark"] .backup-btn { border-color: #c084fc; color: #c084fc; }
+.backup-btn:disabled { opacity: 0.6; cursor: progress; }
+@media (max-width: 700px) { .backup-btn { width: 100%; justify-content: center; } }

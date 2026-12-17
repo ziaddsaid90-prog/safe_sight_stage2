@@ -207,6 +207,29 @@ async function openIncidentReport(id, lang) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
 }
 
+async function downloadBackup() {
+  if (USE_MOCK) {
+    alert("The backup needs the real API (USE_MOCK = false)");
+    return;
+  }
+  const session = getSession();
+  const res = await fetch(API_BASE + "/backup", { headers: { Authorization: "Bearer " + session.token } });
+  if (!res.ok) {
+    const err = new Error("HTTP " + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  const match = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "");
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = match ? match[1] : "safesight-backup.db";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+}
+
 async function getHealth() {
   if (USE_MOCK) return { weights: "mock", ppe_model: true };
   return getJson("/health");
