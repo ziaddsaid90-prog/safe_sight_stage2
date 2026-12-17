@@ -192,9 +192,53 @@ def reset_password(body: ResetBody):
     return {"ok": True}
 
 
+class ChangePasswordBody(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=200)
+
+
+@api.post("/auth/change-password")
+def change_password(body: ChangePasswordBody, authorization: str = Header(default=""),
+                    user=Depends(auth.current_user())):
+    return auth.change_password(user, authorization.partition(" ")[2], body.current_password, body.new_password)
+
+
+class NewUserBody(BaseModel):
+    name: str = Field(max_length=100)
+    email: str = Field(max_length=200)
+    role: str
+
+
+class EditUserBody(BaseModel):
+    name: str | None = Field(default=None, max_length=100)
+    role: str | None = None
+    disabled: bool | None = None
+
+
 @api.get("/users")
 def users(user=Depends(auth.require("view_users"))):
-    return auth.list_users()
+    return auth.list_users(user)
+
+
+@api.post("/users", status_code=201)
+def add_user(body: NewUserBody, user=Depends(auth.require("manage_users"))):
+    return auth.add_user(body.name, body.email, body.role, user)
+
+
+@api.patch("/users/{user_id}")
+def edit_user(user_id: int, body: EditUserBody, user=Depends(auth.require("manage_users"))):
+    return auth.update_user(user_id, user, body.name, body.role, body.disabled)
+
+
+@api.post("/users/{user_id}/temporary-password")
+def user_temporary_password(user_id: int, user=Depends(auth.require("manage_users"))):
+    return auth.new_temporary_password(user_id, user)
+
+
+@api.delete("/users/{user_id}", status_code=204)
+def delete_user(user_id: int, user=Depends(auth.require("manage_users"))):
+    auth.delete_user(user_id, user)
+    return Response(status_code=204)
 
 
 @api.get("/health")

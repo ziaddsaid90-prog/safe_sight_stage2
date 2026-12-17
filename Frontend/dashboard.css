@@ -934,3 +934,89 @@ html[data-size="l"] .kpi-text span, html[data-size="xl"] .kpi-text span { white-
 .rc-pdf { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; flex-shrink: 0; }
 .rc-pdf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
+
+/* ---- Users page: one card per account ---- */
+.setting-row.row-password { --row: #be185d; }
+html[data-theme="dark"] .setting-row.row-password { --row: #f472b6; }
+.add-user-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  border: none; border-radius: 10px; background: var(--purple); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+html[data-theme="dark"] .add-user-btn { background: #c084fc; color: #111; }
+.add-user-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
+.user-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 12px; margin-top: 14px; }
+.user-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center;
+  padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2);
+}
+.user-row.off { opacity: 0.6; }
+.u-avatar {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 800; font-size: 18px; color: #fff; background: var(--muted);
+}
+.user-row.role-project_manager .u-avatar { background: #9333ea; }
+.user-row.role-hse .u-avatar { background: #0d9488; }
+.user-row.role-site_engineer .u-avatar { background: #d97706; }
+.user-row.role-hr_manager .u-avatar { background: #2563eb; }
+.u-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.u-text b { font-size: 15px; overflow-wrap: anywhere; }
+.u-email { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; text-align: start; }
+.u-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.role-chip, .ubadge { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.role-chip { background: var(--active-bg); color: var(--text-2); }
+.ubadge.me { background: var(--info-bg); color: var(--info-text); }
+.ubadge.main { background: var(--active-bg); color: var(--muted); }
+.ubadge.off { background: var(--bad-bg); color: var(--bad-text); }
+.ubadge.wait { background: var(--warn-bg); color: var(--warn-text); }
+.u-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.u-btn {
+  min-height: 38px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px;
+  background: var(--panel); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.u-btn:hover { background: var(--hover-bg); }
+.u-btn.danger { color: var(--bad-text); border-color: var(--bad-line); }
+.u-btn:disabled { opacity: 0.5; cursor: wait; }
+
+/* ---- Forms: the account dialog and the change-password page ---- */
+.dash-form { display: grid; gap: 14px; }
+.dash-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.dash-form label[hidden] { display: none; }
+.dash-form input, .dash-form select {
+  width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; border: 1px solid var(--line-strong);
+  border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; font-size: 16px;
+}
+.dash-form input[dir="ltr"] { text-align: left; }
+.dash-form input:focus, .dash-form select:focus { outline: 2px solid var(--purple); outline-offset: 1px; border-color: transparent; }
+.role-hint { color: var(--muted); font-weight: 400; font-size: 13px; }
+.form-msg { margin: 0; min-height: 20px; color: var(--bad-text); font-size: 14px; }
+.form-msg.ok { color: var(--ok-text); }
+.form-msg:empty { min-height: 0; }
+.primary-btn, .ghost-btn {
+  min-height: 46px; padding: 0 18px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.primary-btn { border: none; background: var(--acc); color: var(--on-acc); }
+.primary-btn:disabled { opacity: 0.6; cursor: wait; }
+.ghost-btn { border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+.dash-dialog {
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 20px;
+  border: 1px solid var(--line); border-radius: 16px; background: var(--panel); color: var(--text);
+}
+.dash-dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+.dash-dialog h2 { margin: 0 0 4px; font-size: 18px; }
+.temp-box { display: grid; gap: 12px; }
+.temp-box[hidden] { display: none; }
+.temp-who { margin: 0; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.temp-pass { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; background: var(--warn-bg); }
+.temp-pass code { flex: 1; font-size: 19px; font-weight: 800; white-space: nowrap; color: var(--text); user-select: all; }
+.pw-panel { max-width: 460px; }
+.must-change-note {
+  display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 12px;
+  border-radius: 12px; background: var(--warn-bg); color: var(--warn-text);
+}
+.must-change-note[hidden] { display: none; }
+.must-change-note svg { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; }
+.must-change-note b { display: block; margin-bottom: 2px; }
+.pw-panel .link-btn { margin-top: 14px; }
+/* A temporary password must be replaced first: no tabs until then. */
+body.must-change .bottom-nav { display: none; }

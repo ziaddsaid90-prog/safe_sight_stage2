@@ -57,7 +57,7 @@ function logout() {
 }
 
 const ROLE_PERMISSIONS = {
-  project_manager: ["view_stats", "view_alerts", "view_users", "view_reports"],
+  project_manager: ["view_stats", "view_alerts", "view_users", "view_reports", "manage_users"],
   hse: ["view_stats", "view_alerts", "check_image", "view_reports"],
   site_engineer: ["view_stats", "view_alerts", "check_image"],
   hr_manager: ["view_stats", "view_users"],

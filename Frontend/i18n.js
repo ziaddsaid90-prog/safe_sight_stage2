@@ -118,6 +118,44 @@ const translations = {
     noReports: "No reports yet",
     name: "Name",
     role: "Role",
+    addUser: "Add user",
+    editUser: "Edit user",
+    usersIntro: "Add the people who use the dashboard and choose what each one can see.",
+    usersReadOnly: "Only a project manager can add or change accounts.",
+    you: "You",
+    mainAccount: "Main account",
+    mainAccountHint: "Set in the server settings on Render",
+    accountOff: "Turned off",
+    needsNewPassword: "Has not set a password yet",
+    edit: "Edit",
+    tempPassword: "Temporary password",
+    turnOff: "Turn off",
+    turnOn: "Turn on",
+    deleteUser: "Delete",
+    confirmDeleteUser: "Delete this account? This cannot be undone.",
+    confirmTurnOff: "Turn off this account? They will be signed out and cannot sign in until you turn it on again.",
+    confirmTempPassword: "Make a new temporary password? Their current password will stop working.",
+    roleHint_project_manager: "Sees everything and manages accounts",
+    roleHint_hse: "Alerts, cameras, analytics, reports and image check",
+    roleHint_site_engineer: "Alerts, cameras, analytics and image check",
+    roleHint_hr_manager: "Camera status, analytics and users, no live video",
+    save: "Save",
+    cancel: "Cancel",
+    giveTempPassword: "Give this password to the person",
+    tempPasswordNote: "They will choose their own password the first time they sign in. It will not be shown again.",
+    copy: "Copy",
+    copied: "Copied",
+    done: "Done",
+    emailTaken: "This email already has an account",
+    nameRequired: "Please enter the name",
+    changePassword: "Change password",
+    currentPassword: "Current password",
+    mustChangeTitle: "Choose your own password",
+    mustChangeSub: "You signed in with a temporary password. Choose a new one to continue.",
+    passwordUpdated: "Your password was changed",
+    wrongCurrentPassword: "The current password is wrong",
+    samePassword: "Choose a password different from the current one",
+    accountDisabled: "This account is turned off. Ask your manager.",
     role_project_manager: "Project Manager",
     role_hse: "HSE Officer",
     role_site_engineer: "Site Engineer",
@@ -161,7 +199,7 @@ const FIXED = {
 };
 
 const I18N_DEFAULT_API = "http://127.0.0.1:8000";
-const CACHE_KEY = "i18n_cache_ar_v11";
+const CACHE_KEY = "i18n_cache_ar_v13";
 
 let arCache = {};
 try {

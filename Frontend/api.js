@@ -19,8 +19,12 @@ async function getJson(path, options) {
   if (!res.ok) {
     const err = new Error("HTTP " + res.status);
     err.status = res.status;
+    try {
+      err.detail = (await res.json()).detail; // the server's reason, e.g. "The current password is wrong"
+    } catch (e) {}
     throw err;
   }
+  if (res.status === 204) return null;
   return res.json();
 }
 
@@ -81,6 +85,7 @@ async function login(email, password) {
     });
   } catch (e) {
     if (e.status === 401) e.code = "invalidCredentials";
+    if (e.status === 403) e.code = "accountDisabled";
     throw e;
   }
 }
@@ -116,6 +121,31 @@ async function getUsers() {
     });
   }
   return getJson("/users");
+}
+
+function sendJson(method, body) {
+  return { method: method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+}
+
+// Project managers: accounts. Adding one or a new temporary password returns that password once.
+async function addUser(user) {
+  return getJson("/users", sendJson("POST", user));
+}
+
+async function editUser(id, changes) {
+  return getJson("/users/" + id, sendJson("PATCH", changes));
+}
+
+async function newTempPassword(id) {
+  return getJson("/users/" + id + "/temporary-password", { method: "POST" });
+}
+
+async function deleteUser(id) {
+  return getJson("/users/" + id, { method: "DELETE" });
+}
+
+async function changePassword(current, next) {
+  return getJson("/auth/change-password", sendJson("POST", { current_password: current, new_password: next }));
 }
 
 async function getAnalytics(days) {
