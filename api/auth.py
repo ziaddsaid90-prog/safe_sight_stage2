@@ -61,6 +61,31 @@ def user_payload(row: sqlite3.Row) -> dict:
             "permissions": ROLE_PERMISSIONS.get(row["role"], [])}
 
 
+def read_seed_users(text: str, source: str) -> list:
+    """The accounts list from seed_users.json or the SAFESIGHT_SEED_USERS setting on the host.
+
+    That setting is typed by hand in a web form, so small slips are forgiven: one account without the [ ],
+    and text pasted after the list (a second copy, a link) is ignored with a warning. Real mistakes stop the
+    server with a message that says where; passwords are never printed."""
+    text = text.strip()
+    try:
+        users, end = json.JSONDecoder().raw_decode(text)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{source}: the accounts are not valid JSON (line {e.lineno}, column {e.colno}: {e.msg}). "
+                         'Expected: [{"email": ..., "password": ..., "name": ..., "role": ...}]') from None
+    if text[end:].strip():
+        print(f"{source}: ignored {len(text) - end} characters after the accounts list")
+    if isinstance(users, dict):
+        users = [users]
+    if not isinstance(users, list) or not all(isinstance(u, dict) for u in users):
+        raise ValueError(f"{source}: the accounts must be a list of objects")
+    for u in users:
+        missing = [k for k in ("email", "password", "name", "role") if not u.get(k)]
+        if missing:
+            raise ValueError(f"{source}: account {u.get('email', '?')!r} is missing {', '.join(missing)}")
+    return users
+
+
 class Auth:
 
     def __init__(self, connect: Callable[[], sqlite3.Connection], seed_file: Path):
@@ -71,7 +96,7 @@ class Auth:
                 self._sync_users(conn, seed_file)
 
     def _sync_users(self, conn: sqlite3.Connection, seed_file: Path) -> None:
-        users = json.loads(seed_file.read_text(encoding="utf-8"))
+        users = read_seed_users(seed_file.read_text(encoding="utf-8-sig"), seed_file.name)
         wanted = {}
         for u in users:
             if u["role"] not in ROLE_PERMISSIONS:
