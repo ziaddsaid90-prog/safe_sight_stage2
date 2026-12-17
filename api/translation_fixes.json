@@ -181,7 +181,8 @@
     "This account is turned off. Ask your manager.": "هذا الحساب متوقف. تواصل مع المدير.",
     "Name": "الاسم",
     "Role": "الدور",
-    "HR Manager": "مدير الموارد البشرية"
+    "HR Manager": "مدير الموارد البشرية",
+    "Demo mode: any email and password signs in": "وضع العرض التجريبي: أي بريد وكلمة سر تسجّل الدخول"
   },
   "ar->en": {}
 }

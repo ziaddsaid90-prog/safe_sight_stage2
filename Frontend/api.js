@@ -34,47 +34,21 @@ function wait(ms) {
   });
 }
 
-const MOCK_USERS = [
-  {
-    email: "ziad@safesight.test",
-    password: "ziad2026",
-    name: "Ziad",
-    role: "project_manager",
-  },
-  {
-    email: "anna@safesight.test",
-    password: "anna2026",
-    name: "Anna HSE",
-    role: "hse",
-  },
-  {
-    email: "supervisor@safesight.test",
-    password: "george2026",
-    name: "George",
-    role: "site_engineer",
-  },
-  {
-    email: "hr@safesight.test",
-    password: "omar2026",
-    name: "Omar HR",
-    role: "hr_manager",
-  },
+// Demo mode (USE_MOCK) has no real accounts: any email and password signs in as a project manager.
+// No passwords live in this file: it is sent to everyone who opens the site.
+const MOCK_PEOPLE = [
+  { name: "Ziad", email: "ziad@safesight.test", role: "project_manager" },
+  { name: "Anna HSE", email: "anna@safesight.test", role: "hse" },
+  { name: "George", email: "supervisor@safesight.test", role: "site_engineer" },
+  { name: "Omar HR", email: "hr@safesight.test", role: "hr_manager" },
 ];
 
 async function login(email, password) {
   if (USE_MOCK) {
     await wait(500);
-    const user = MOCK_USERS.find(function (u) {
-      return u.email === email.trim().toLowerCase() && u.password === password;
-    });
-    if (!user) {
-      const err = new Error("invalid credentials");
-      err.code = "invalidCredentials";
-      throw err;
-    }
     return {
-      token: "mock-" + user.role,
-      user: { name: user.name, email: user.email, role: user.role },
+      token: "mock-project_manager",
+      user: { name: "Demo", email: email.trim().toLowerCase(), role: "project_manager" },
     };
   }
   try {
@@ -116,9 +90,7 @@ async function resetPassword(token, password) {
 
 async function getUsers() {
   if (USE_MOCK) {
-    return MOCK_USERS.map(function (u) {
-      return { name: u.name, email: u.email, role: u.role };
-    });
+    return MOCK_PEOPLE;
   }
   return getJson("/users");
 }

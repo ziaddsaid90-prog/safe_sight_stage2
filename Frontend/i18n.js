@@ -15,7 +15,7 @@ const translations = {
     show: "Show",
     hide: "Hide",
     forgotPassword: "Forgot password?",
-    demoHint: "Demo mode: test accounts are in MOCK_USERS in api.js",
+    demoHint: "Demo mode: any email and password signs in",
     resetTitle: "Reset your password",
     resetIntro: "Enter your email and we'll send you a link to set a new password.",
     sendResetLink: "Send link",
@@ -199,7 +199,7 @@ const FIXED = {
 };
 
 const I18N_DEFAULT_API = "http://127.0.0.1:8000";
-const CACHE_KEY = "i18n_cache_ar_v13";
+const CACHE_KEY = "i18n_cache_ar_v14";
 
 let arCache = {};
 try {
