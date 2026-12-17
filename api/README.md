@@ -38,7 +38,7 @@ The API follows `docs/api_contracts.md` (the contract between the live pipeline,
 
 Every endpoint except `/api/health`, `/api/translate`, `/api/auth/*` and `/api/ingest/*` needs `Authorization: Bearer <token>` from `/api/auth/login`. Sessions expire after 30 minutes without requests. What each role may do is `ROLE_PERMISSIONS` in `api/auth.py` (keep `Frontend/auth.js` in sync for mock mode).
 
-Forgot password: there is no email server yet, so `/api/auth/forgot-password` prints the reset link in the server console. Set `SAFESIGHT_FRONTEND_URL` if the Frontend is not served at `http://127.0.0.1:5500/Frontend`.
+Forgot password: with `SAFESIGHT_SMTP_USER` and `SAFESIGHT_SMTP_PASSWORD` (a Gmail address and its app password) `/api/auth/forgot-password` e-mails the reset link (see `api/mailer.py`); without them it prints the link in the server console. The link uses the address the site was opened at; `SAFESIGHT_FRONTEND_URL` is used only when the API does not serve the pages itself.
 
 ## How violations arrive
 1. **Live pipeline** (Model Team, separate program): watches the camera, tracks people with ByteTrack, decides `no_helmet` / `no_vest` / `no_helmet_no_vest` per person, and sends `POST /api/ingest/events` when a violation starts and again when it ends. Every few seconds it also sends the people it sees to `POST /api/ingest/tracks` (needed for compliance %).

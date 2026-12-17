@@ -12,8 +12,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
-from fastapi import (APIRouter, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response,
-                     UploadFile, WebSocket, WebSocketDisconnect)
+from fastapi import (APIRouter, BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request,
+                     Response, UploadFile, WebSocket, WebSocketDisconnect)
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
@@ -22,7 +22,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
 from api import live
-from api.auth import ROLE_PERMISSIONS, Auth, user_payload
+from api import mailer
+from api.auth import RESET_TOKEN_MINUTES, ROLE_PERMISSIONS, Auth, user_payload
 from api.live_video import LiveVideo
 from api.reports import Reports
 from api.translator import Translator
@@ -178,11 +179,34 @@ def me(user=Depends(auth.current_user())):
     return user_payload(user)
 
 
+def site_url(request: Request) -> str:
+    """Address of the pages for links in e-mails. When this server serves them, it is the address the request came
+    to (on Render the proxy sets Host to our own domain); otherwise SAFESIGHT_FRONTEND_URL."""
+    if not SERVE_FRONTEND:
+        return FRONTEND_URL.rstrip("/")
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    return f"{proto}://{request.headers.get('host') or request.url.netloc}"
+
+
+_last_reset_mail: dict[str, float] = {}
+
+
 @api.post("/auth/forgot-password")
-def forgot_password(body: ForgotBody):
-    token = auth.create_reset_token(body.email)
-    if token:
-        print(f"[password reset] {body.email}: {FRONTEND_URL}/reset-password?token={token}")
+def forgot_password(body: ForgotBody, request: Request, background: BackgroundTasks):
+    # Same answer whether or not the address has an account, and the e-mail goes out in the background,
+    # so the page does not tell anyone which addresses exist.
+    email = body.email.strip().lower()
+    if time.time() - _last_reset_mail.get(email, 0) < 120:  # at most one e-mail per address every 2 minutes
+        return {"ok": True}
+    found = auth.create_reset_token(email)
+    if found:
+        _last_reset_mail[email] = time.time()
+        token, name = found
+        link = f"{site_url(request)}/reset-password?token={token}"
+        if mailer.enabled():
+            background.add_task(mailer.send_password_reset, email, name, link, RESET_TOKEN_MINUTES)
+        else:
+            print(f"[password reset] no SAFESIGHT_SMTP_USER set, link for {email}: {link}")
     return {"ok": True}
 
 

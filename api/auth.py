@@ -195,16 +195,18 @@ class Auth:
                          (now().isoformat(timespec="seconds"), token))
         return row
 
-    def create_reset_token(self, email: str) -> str | None:
+    def create_reset_token(self, email: str) -> tuple[str, str] | None:
+        """A one-time reset token and the account's name, or None for an unknown or turned-off account."""
         with self.connect() as conn:
-            row = conn.execute("SELECT id FROM users WHERE email = ?", (email.strip().lower(),)).fetchone()
+            row = conn.execute("SELECT id, name FROM users WHERE email = ? AND disabled = 0",
+                               (email.strip().lower(),)).fetchone()
             if row is None:
                 return None
             token = secrets.token_urlsafe(32)
             expires = (now() + timedelta(minutes=RESET_TOKEN_MINUTES)).isoformat(timespec="seconds")
             conn.execute("INSERT INTO password_resets (token, user_id, expires_at) VALUES (?, ?, ?)",
                          (token, row["id"], expires))
-        return token
+        return token, row["name"]
 
     def reset_password(self, token: str, new_password: str) -> None:
         with self.connect() as conn:
