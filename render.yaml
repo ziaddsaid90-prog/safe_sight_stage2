@@ -3,7 +3,7 @@ services:
     name: ai-safesight
     runtime: docker
     plan: starter
-    branch: dashboard-edits
+    branch: Safesight.com
     dockerfilePath: ./deploy/render/Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
